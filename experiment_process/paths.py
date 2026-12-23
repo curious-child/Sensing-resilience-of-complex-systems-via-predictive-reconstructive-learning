@@ -4,7 +4,7 @@ import random
 import numpy as np
 import torch
 from torch_geometric.data import Data
-from .cache import DATA, WEIGHTS, SEED, SIS_VARIANTS, LORA_RANK, LORA_SCALE, read
+from .cache import DATA, WEIGHTS, RUN, SEED, SIS_VARIANTS, LORA_RANK, LORA_SCALE, read
 from .encoder import (PathData, path_keys, load_model, load_encoders, encoder_readout,
                       embedding_indicators, constant_prediction, decompose_representation_variance, inference_device)
 from .original_sampling_protocol import (
@@ -119,7 +119,7 @@ def indicators(path,models,device,decompose=False,limit=None):
     for j in range(len(path.n[:limit])):
         x=path.x(j)
         for role,model in models.items():
-            if dynamic=='SIS' and role=='prediction':
+            if RUN=='published' and dynamic=='SIS' and role=='prediction':
                 values=constant_prediction(model,x,constant)
             else:
                 h,u,b,_=encoder_readout(model,x,device)

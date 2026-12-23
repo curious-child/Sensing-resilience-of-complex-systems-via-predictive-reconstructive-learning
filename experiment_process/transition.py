@@ -2,7 +2,7 @@
 from collections import defaultdict
 import numpy as np
 from scipy.spatial.distance import cdist
-from .cache import DATA, ROLES, GROUPS, read, WINDOW, NEIGHBORS, TRIALS
+from .cache import DATA, ROLES, GROUPS, RUN, read, WINDOW, NEIGHBORS, TRIALS
 from .encoder import inference_device, PathData, load_encoders, constant_prediction
 from .simulation import fixed_observation
 
@@ -40,7 +40,7 @@ class WindowEncoder:
         import torch
 
         model = self.models[role]
-        if (self.dynamic, role) != ('SIS', 'prediction'):
+        if (RUN, self.dynamic, role) != ('published', 'SIS', 'prediction'):
             return summaries(model, [x], self.device)[0]
         # The original SIS prediction-only run used the CPU, including subnormal values.
         constant_prediction(model, x, self.constant)

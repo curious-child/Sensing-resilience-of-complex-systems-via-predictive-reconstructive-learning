@@ -77,7 +77,7 @@ def main():
     parser.add_argument("targets",nargs="+",choices=("all",*FIGURES))
     parser.add_argument("--cache-only",action="store_true",help="Stop on a missing or incompatible result.")
     args=parser.parse_args()
-    OUTPUT.mkdir(exist_ok=True)
+    OUTPUT.mkdir(parents=True, exist_ok=True)
     requested = FIGURES if "all" in args.targets else tuple(dict.fromkeys(args.targets))
     # Render the high-DPI constrained layout with a fresh font cache. Previously
     # rendered path panels can shift text by a pixel in Matplotlib 3.7.

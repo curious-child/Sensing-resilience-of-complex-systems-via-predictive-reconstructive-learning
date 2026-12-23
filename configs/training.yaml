@@ -1,0 +1,56 @@
+# Architecture and loss coefficients are in model.yaml.
+pretrain:
+  seed: 123
+  train_fraction: 0.95
+  validation_batch: 64
+  lr: 0.001
+  weight_decay: 0.00001
+  clip: 1.0
+  SIS:
+    epochs: 200
+    batch: 20
+    untrained_seed: 1029
+    # The four dropout runs in Fig. S1 used a separate schedule.
+    dropout_epochs: 100
+    dropout_batch: 64
+  Neuronal:
+    epochs: 101
+    batch: 16
+    untrained_seed: 123
+    larger_batch: 32
+    initial_epochs: 19
+    # The joint checkpoint continued with -log(1-p+EPS) from epoch 98.
+    joint_guard_epoch: 98
+finetune:
+  seed: 20261103
+  epochs: 50
+  batch: 20
+  lr: 0.0001
+  weight_decay: 0.00001
+  clip: 1.0
+  # Only the 240-snapshot runs monitored both raw fitting losses.
+  min_epochs: 20
+  window: 5
+  patience: 5
+  relative_tolerance: 0.001
+supervised:
+  binary_seed: 42
+  three_class_seed: 233
+  trial_stride: 1000
+  weight_decay: 0.0001
+  mlp:
+    epochs: 50
+    binary_lr: 0.001
+    three_class_lr: 0.0005
+    warmup: 0.1
+  resinf:
+    epochs: 100
+    lr: 0.001
+transductive:
+  seed: 1029
+  lr: 0.001
+  steps: 100
+  window: 10
+  patience: 5
+  absolute_tolerance: 0.0001
+  relative_tolerance: 0.01

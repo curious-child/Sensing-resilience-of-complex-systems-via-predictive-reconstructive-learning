@@ -4,7 +4,7 @@ import numpy as np
 import torch
 from scipy import sparse
 from scipy.spatial.distance import pdist
-from .cache import DATA, WEIGHTS, ROLES, model_config
+from .cache import DATA, WEIGHTS, ROLES, RUN, model_config
 from models.pred_model.AE_recon_model import AE_recon_model
 
 
@@ -30,7 +30,7 @@ def load_model(dynamic, role, device):
 
 
 def load_encoders(dynamic,device,include_finetuned=False):
-    models={r:load_model(dynamic,r,'cpu' if (dynamic,r)==('SIS','prediction') else device) for r in ROLES}
+    models={r:load_model(dynamic,r,'cpu' if (RUN,dynamic,r)==('published','SIS','prediction') else device) for r in ROLES}
     if include_finetuned:
         for size in (60,240):
             models['mixed'+str(size)]=load_model(dynamic,'finetuning/mixed_'+str(size),device)
@@ -275,7 +275,11 @@ def embedding_indicators(h, u, b, sigma, scratch, device, dynamics, role, *, den
     hidden = torch.as_tensor(h, device=device)
     if sigma is None:
         sigma = bandwidth(hidden[:, :, 0].reshape(-1, 128), scratch)
-    if sigma is None:
+    if sigma is None or not np.isfinite(sigma):
+        if RUN != 'published' and (dynamics,role)==('SIS','prediction'):
+            # A refit need not collapse. If it does, TS has no starting bandwidth.
+            fd = decompose_representation_variance(u)['coordinate']
+            return [np.nan, fd, float(pdist(b.astype(np.float64)).mean())], np.nan
         raise ValueError(f'Undefined starting bandwidth for {dynamics} {role}')
     ends = torch.cat((hidden[:, :, 0].transpose(0, 1), hidden[:, :, -1].transpose(0, 1)), dim=1).double()
     distances = torch.cdist(ends, ends, compute_mode='donot_use_mm_for_euclid_dist')

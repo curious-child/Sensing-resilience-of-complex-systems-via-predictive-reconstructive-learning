@@ -20,6 +20,20 @@ The original t-SNE projection in Fig. 8 used scikit-learn 1.7.0 with two threads
 
 ## 3. Reproducing the experiments
 
+### Data downloads
+
+The GitHub repository includes the model weights and cached results. Download only the additional data needed for your task.
+
+| Task | Additional Zenodo archives | Total download |
+| --- | --- | ---: |
+| Reproduce all 22 figures from cached results | None | 0 GB |
+| Recompute results along structural perturbation paths | `PRISM-SIS-paths.zip` and `PRISM-Neuronal-paths.zip` | 3.56 GB |
+| Recompute resilience classification and t-SNE | `PRISM-classification.zip` | 0.30 GB |
+| Recompute both sets of results with the supplied models | All three archives above | 3.86 GB |
+| Train all models from scratch for both dynamical systems | The same three archives plus `PRISM-SIS-pretraining.zip` and `PRISM-Neuronal-pretraining.zip` | 36.47 GB |
+
+Extract the archives into the repository root, merging the `dataset/` directories. Each pretraining archive includes the fine-tuning data. Leave the inner `snapshots.zip` files intact. You can also leave `PRISM-SIS-pretraining.zip` beside `train.py` and read it directly without extracting it.
+
 ### Reproduce all figures
 
 Run the following command from the project root to reproduce all nine main figures and thirteen supplementary figures using the provided results.
@@ -54,17 +68,32 @@ python -B -m experiment_process.cache path_coverage Neuronal
 
 Experimental results are saved in `experiment_results/`, and figures are saved in `experiment_figure/` in both PNG and PDF formats.
 
+### Train from scratch
+
+Run a small CPU check of pretraining, fine-tuning, supervised learning and transductive learning.
+
+```bash
+python -B train.py all --dynamics SIS --smoke --from-scratch
+python -B train.py all --dynamics Neuronal --smoke --from-scratch
+```
+
+The check writes to `smoke/`. Omit `--smoke` for full training in `retrained/`. Omit `--from-scratch` to reuse matching checkpoints. Run `python -B train.py --help` for individual stages.
+
+To evaluate the retrained models, set `PRISM_RUN=retrained` and run the figure commands without `--cache-only`. Unset `PRISM_RUN` to use the supplied results again.
+
+The original SIS pretraining trajectory draws and the initial random state for transductive learning were not archived. New runs use fixed seeds in `configs/training.yaml`. Use the cached results for an exact match to the figures.
+
 ## 4. Repository structure
 
 ### Directory structure
 
 | Directory | Description |
 | --- | --- |
-| `configs/` | Model configurations |
+| `configs/` | Model architectures and training settings |
 | `dataset/` | Network data, node trajectories and dynamical simulations |
 | `models/` | Model architectures and loss functions |
 | `pretrained_models/` | Pretrained and fine-tuned models and classifiers |
-| `experiment_process/` | Experimental procedures and model inference |
+| `experiment_process/` | Training, experimental procedures and model inference |
 | `experiment_results/` | Cached experimental results |
 | `experiment_visualization/` | Figure preparation and visualization |
 | `experiment_figure/` | Generated figures |
@@ -85,4 +114,4 @@ Experimental results are saved in `experiment_results/`, and figures are saved i
 | Fig. S2 | Transductive learning |
 | Fig. S13 | Resilience classification across network sizes |
 
-The package uses the original measurements for transductive learning, baseline indicators and hardware performance. The framework diagram is provided as vector artwork.
+The published figures use the original measurements for transductive learning, baseline indicators and hardware performance. Fig. S13 reports the original hardware benchmark even when other models are retrained. The framework diagram is provided as vector artwork.

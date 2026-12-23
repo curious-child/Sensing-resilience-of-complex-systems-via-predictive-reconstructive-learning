@@ -345,7 +345,10 @@ class AE_recon_model(nn.Module):
         pos_loss = -torch.log(
             pos_logits).mean()
         neg_logits=adj_prob[neg_edge_index[0],neg_edge_index[1]]
-        if neg_logits.numel() == 0:
+        if getattr(self, "legacy_negative_loss", False):
+            # SIS per-snapshot fits and neuronal joint epochs 1–97.
+            neg_loss = -torch.log(1 - (neg_logits + EPS)).mean()
+        elif neg_logits.numel() == 0:
             neg_loss = neg_logits.new_zeros(())
         else:
             neg_loss = -torch.log(1 - neg_logits + EPS).mean()

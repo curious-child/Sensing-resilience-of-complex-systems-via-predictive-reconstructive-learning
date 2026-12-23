@@ -12,8 +12,12 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "dataset"
-WEIGHTS = ROOT / "pretrained_models"
-RESULTS = ROOT / "experiment_results"
+RUN = os.environ.get("PRISM_RUN") or "published"
+if RUN not in ("published", "retrained", "smoke"):
+    raise ValueError("Expected PRISM_RUN=published, retrained or smoke")
+OUTPUT_ROOT = ROOT if RUN == "published" else ROOT / RUN
+WEIGHTS = OUTPUT_ROOT / "pretrained_models"
+RESULTS = OUTPUT_ROOT / "experiment_results"
 DYNAMICS = ("SIS", "Neuronal")
 EXPERIMENTS = ("training_comparison", "training_objectives", "baseline_indicators",
                "path_coverage", "resilience_classification", "representation_tsne",
@@ -108,7 +112,7 @@ def signature(name, dyn):
 
 
 def store(name, dyn, values, key=None):
-    RESULTS.mkdir(exist_ok=True)
+    RESULTS.mkdir(parents=True, exist_ok=True)
     file = RESULTS / f"{name}_{dyn}.npz"
     if any(np.asarray(v).dtype.hasobject for v in values.values()):
         raise TypeError("Result arrays must not contain Python objects")

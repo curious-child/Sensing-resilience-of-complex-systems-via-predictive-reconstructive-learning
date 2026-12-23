@@ -1,5 +1,5 @@
 """Figs. 3, 4, S1–S5. Only the scalar inputs come from experiment_results."""
-from experiment_process.cache import DATA, read, DYNAMICS
+from experiment_process.cache import DATA, read, DYNAMICS, RUN, RESULTS
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -408,7 +408,8 @@ def transductive():
     fig=plt.figure(figsize=(8.5,9.4))
     grid=fig.add_gridspec(2,1,left=.086,right=.952,bottom=.062,top=.922,hspace=.25)
     for block,dynamic in enumerate(('SIS','Neuronal')):
-        measured=read(DATA/dynamic/'transductive.npz')
+        source = DATA/dynamic/'transductive.npz' if RUN == 'published' else RESULTS/f'transductive_{dynamic}.npz'
+        measured=read(source)
         def draw(ax,k,i,rows):
             p=T.src[dynamic+'_'+k];q=p['q']
             if i==0:T.cloud(ax,q,p['states'])

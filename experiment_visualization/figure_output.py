@@ -6,8 +6,10 @@ import os
 from pathlib import Path
 import tempfile
 
+from experiment_process.cache import OUTPUT_ROOT
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-FIGURES = PROJECT_ROOT / "experiment_figure"
+FIGURES = OUTPUT_ROOT / "experiment_figure"
 _matplotlib_directory = None
 
 

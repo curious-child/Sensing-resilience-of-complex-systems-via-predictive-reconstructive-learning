@@ -5,7 +5,7 @@ pandas==1.5.3
 matplotlib==3.7.1
 pypdfium2==5.15.2
 
-# Extra dependencies for frozen-model inference and dynamical simulation.
+# Extra dependencies for training, frozen-model inference and dynamical simulation.
 # Choose matching CPU or CUDA builds of PyTorch, torchvision and torchaudio.
 torch==2.0.1
 torchvision==0.15.2
